@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Sol açık defter sayfası -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M29.5,31 H47.5 C50.0,31 51.6,32.4 52.3,34.4 V76.5 C51.4,74.6 49.8,73.5 47.5,73.5 H29.5 C27.6,73.5 26.0,71.9 26.0,70.0 V34.5 C26.0,32.6 27.6,31.0 29.5,31.0 Z" />
+
+    <!-- Sağ açık defter sayfası -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M78.5,31 H60.5 C58.0,31 56.4,32.4 55.7,34.4 V76.5 C56.6,74.6 58.2,73.5 60.5,73.5 H78.5 C80.4,73.5 82.0,71.9 82.0,70.0 V34.5 C82.0,32.6 80.4,31.0 78.5,31.0 Z" />
+
+    <!-- Sol sayfa yatay satır çizgileri (Indigo 300) -->
+    <path
+        android:strokeColor="#7986CB"
+        android:strokeWidth="3.0"
+        android:strokeLineCap="round"
+        android:pathData="M32.0,42.0 H46.5 M32.0,51.5 H46.5 M32.0,61.0 H42.5" />
+
+    <!-- Sağ sayfa üst yatay satır çizgileri (Indigo 300) -->
+    <path
+        android:strokeColor="#7986CB"
+        android:strokeWidth="3.0"
+        android:strokeLineCap="round"
+        android:pathData="M61.5,42.0 H76.0 M61.5,51.5 H71.5" />
+
+    <!-- Sağ sayfa zarif onay işareti / tik (Green 700 - uygulamanın tamamlandı rengi) -->
+    <path
+        android:strokeColor="#388E3C"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M62.0,63.2 L66.2,67.4 L75.5,58.0" />
+</vector>

@@ -7,6 +7,21 @@ class HomeScreen extends StatelessWidget {
   final List<Assignment> assignments;
   final DateTime? referenceDate;
 
+  static const List<String> _turkishMonths = [
+    'Ocak',
+    'Şubat',
+    'Mart',
+    'Nisan',
+    'Mayıs',
+    'Haziran',
+    'Temmuz',
+    'Ağustos',
+    'Eylül',
+    'Ekim',
+    'Kasım',
+    'Aralık',
+  ];
+
   const HomeScreen({
     super.key,
     required this.courses,
@@ -14,16 +29,29 @@ class HomeScreen extends StatelessWidget {
     this.referenceDate,
   });
 
-  // Saat bilgisinden kaynaklanabilecek siralama ve gecikme hatalarini onler
-  DateTime _dateOnly(DateTime date) {
-    return DateTime(date.year, date.month, date.day);
+  // Saat, dakika ve yaz/kış saati farklarından kaynaklanan hataları önlemek için
+  // yalnızca takvim gününü UTC olarak alır.
+  DateTime _utcDateOnly(DateTime date) {
+    return DateTime.utc(date.year, date.month, date.day);
   }
 
-  String _formatDate(DateTime date) {
-    final String day = date.day.toString().padLeft(2, '0');
-    final String month = date.month.toString().padLeft(2, '0');
-    final String year = date.year.toString();
-    return '$day.$month.$year';
+  String _formatTurkishDate(DateTime date) {
+    final String monthName = _turkishMonths[date.month - 1];
+    return '${date.day} $monthName ${date.year}';
+  }
+
+  int _calculateRemainingDays(DateTime dueDate, DateTime todayUtc) {
+    return _utcDateOnly(dueDate).difference(todayUtc).inDays;
+  }
+
+  String _formatRemainingDaysLabel(int remainingDays) {
+    if (remainingDays > 0) {
+      return '($remainingDays gün kaldı)';
+    } else if (remainingDays == 0) {
+      return '(Bugün teslim)';
+    } else {
+      return '(${remainingDays.abs()} gün gecikti)';
+    }
   }
 
   String _getCourseName(String courseId) {
@@ -88,31 +116,34 @@ class HomeScreen extends StatelessWidget {
     final int pendingCount =
         assignments.where((assignment) => !assignment.isCompleted).length;
 
-    final DateTime today = _dateOnly(referenceDate ?? DateTime.now());
+    final DateTime todayUtc = _utcDateOnly(referenceDate ?? DateTime.now());
 
-    // Yalnizca tamamlanmamis odevleri al ve teslim tarihine gore en yakindan uzaga sirala
+    // Yalnızca tamamlanmamış ödevleri al ve teslim tarihine göre en yakından uzağa sırala
     final List<Assignment> upcomingAssignments = assignments
         .where((assignment) => !assignment.isCompleted)
         .toList();
 
     upcomingAssignments.sort((a, b) {
-      return _dateOnly(a.dueDate).compareTo(_dateOnly(b.dueDate));
+      return _utcDateOnly(a.dueDate).compareTo(_utcDateOnly(b.dueDate));
     });
 
     return ListView(
       padding: const EdgeInsets.all(16.0),
       children: [
-        // Hos geldiniz mesaji karti
+        // Hoş geldiniz mesajı kartı
         Card(
           color: Theme.of(context).colorScheme.primaryContainer,
           child: Padding(
             padding: const EdgeInsets.all(16.0),
             child: Row(
               children: [
-                Icon(
-                  Icons.school_outlined,
-                  size: 36,
-                  color: Theme.of(context).colorScheme.onPrimaryContainer,
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10.0),
+                  child: Image.asset(
+                    'assets/images/planer_logo.png',
+                    width: 42,
+                    height: 42,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -120,7 +151,7 @@ class HomeScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'DersTakip\'e Hoş Geldiniz',
+                        'Planer\'e Hoş Geldiniz',
                         style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.bold,
@@ -148,7 +179,7 @@ class HomeScreen extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Istatistik kartlari (2x2 esnek yerlesim)
+        // İstatistik kartları (2x2 esnek yerleşim)
         Row(
           children: [
             Expanded(
@@ -198,7 +229,7 @@ class HomeScreen extends StatelessWidget {
         ),
         const SizedBox(height: 20),
 
-        // Yaklasan Odevler basligi
+        // Yaklaşan Ödevler başlığı
         const Row(
           children: [
             Icon(Icons.event_note, size: 22),
@@ -216,7 +247,7 @@ class HomeScreen extends StatelessWidget {
         ),
         const SizedBox(height: 10),
 
-        // Yaklasan Odevler listesi veya bos durum bilgilendirmesi
+        // Yaklaşan Ödevler listesi veya boş durum bilgilendirmesi
         if (upcomingAssignments.isEmpty)
           Card(
             child: Padding(
@@ -232,9 +263,15 @@ class HomeScreen extends StatelessWidget {
           )
         else
           ...upcomingAssignments.map((Assignment assignment) {
-            final DateTime dueDay = _dateOnly(assignment.dueDate);
-            final bool isOverdue = dueDay.isBefore(today);
+            final int remainingDays = _calculateRemainingDays(
+              assignment.dueDate,
+              todayUtc,
+            );
+            final bool isOverdue = remainingDays < 0;
             final String courseName = _getCourseName(assignment.courseId);
+            final String dateWithRemaining =
+                '${_formatTurkishDate(assignment.dueDate)} '
+                '${_formatRemainingDaysLabel(remainingDays)}';
 
             return Card(
               margin: const EdgeInsets.only(bottom: 10.0),
@@ -270,8 +307,8 @@ class HomeScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'Teslim Tarihi: ${_formatDate(assignment.dueDate)}',
-                            maxLines: 1,
+                            dateWithRemaining,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 13,

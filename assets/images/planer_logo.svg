@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="512" height="512">
+  <rect x="6" y="6" width="96" height="96" rx="22" ry="22" fill="#3F51B5" />
+  <!-- Sol sayfa -->
+  <path fill="#FFFFFF" d="M25.5,27 H46.8 C49.8,27 51.7,28.7 52.4,31.0 V80.5 C51.4,78.3 49.5,77.0 46.8,77.0 H25.5 C23.3,77.0 21.5,75.2 21.5,73.0 V31.0 C21.5,28.8 23.3,27.0 25.5,27.0 Z" />
+  <!-- Sag sayfa -->
+  <path fill="#FFFFFF" d="M82.5,27 H61.2 C58.2,27 56.3,28.7 55.6,31.0 V80.5 C56.6,78.3 58.5,77.0 61.2,77.0 H82.5 C84.7,77.0 86.5,75.2 86.5,73.0 V31.0 C86.5,28.8 84.7,27.0 82.5,27.0 Z" />
+  <!-- Sol sayfa yatay cizgiler -->
+  <path stroke="#7986CB" stroke-width="3.4" stroke-linecap="round" fill="none" d="M28.5,40.0 H45.5 M28.5,51.0 H45.5 M28.5,62.0 H41.0" />
+  <!-- Sag sayfa yatay cizgiler -->
+  <path stroke="#7986CB" stroke-width="3.4" stroke-linecap="round" fill="none" d="M62.5,40.0 H79.5 M62.5,51.0 H74.5" />
+  <!-- Zarif onay isareti (tik) -->
+  <path stroke="#388E3C" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M63.0,64.5 L68.0,69.5 L79.0,58.5" />
+</svg>

@@ -1,10 +1,11 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../models/course.dart';
 
 class CoursesScreen extends StatelessWidget {
   final List<Course> courses;
-  final void Function(Course course) onAddCourse;
-  final void Function(String courseId) onDeleteCourse;
+  final FutureOr<void> Function(Course course) onAddCourse;
+  final FutureOr<void> Function(String courseId) onDeleteCourse;
 
   const CoursesScreen({
     super.key,
@@ -18,6 +19,7 @@ class CoursesScreen extends StatelessWidget {
     final TextEditingController codeController = TextEditingController();
     String? nameError;
     String? codeError;
+    bool isSubmitting = false;
 
     showDialog(
       context: context,
@@ -32,18 +34,26 @@ class CoursesScreen extends StatelessWidget {
                   children: [
                     TextField(
                       controller: nameController,
+                      keyboardType: TextInputType.text,
+                      textCapitalization: TextCapitalization.none,
+                      autocorrect: false,
+                      enableSuggestions: false,
                       decoration: InputDecoration(
                         labelText: 'Ders Adı',
-                        hintText: 'Örn: Mobil Programlama',
+                        hintText: 'Örn: İşletim Sistemleri',
                         errorText: nameError,
                       ),
                     ),
                     const SizedBox(height: 12),
                     TextField(
                       controller: codeController,
+                      keyboardType: TextInputType.text,
+                      textCapitalization: TextCapitalization.none,
+                      autocorrect: false,
+                      enableSuggestions: false,
                       decoration: InputDecoration(
                         labelText: 'Ders Kodu',
-                        hintText: 'Örn: BLM305',
+                        hintText: 'Örn: İŞL303',
                         errorText: codeError,
                       ),
                     ),
@@ -58,7 +68,9 @@ class CoursesScreen extends StatelessWidget {
                   child: const Text('İptal'),
                 ),
                 ElevatedButton(
-                  onPressed: () {
+                  onPressed: () async {
+                    if (isSubmitting) return;
+
                     final String name = nameController.text.trim();
                     final String code = codeController.text.trim();
 
@@ -74,16 +86,61 @@ class CoursesScreen extends StatelessWidget {
                       return;
                     }
 
+                    isSubmitting = true;
                     final Course newCourse = Course(
                       id: DateTime.now().microsecondsSinceEpoch.toString(),
                       name: name,
                       code: code,
                     );
 
-                    onAddCourse(newCourse);
-                    Navigator.pop(dialogContext);
+                    await onAddCourse(newCourse);
+                    if (dialogContext.mounted) {
+                      Navigator.pop(dialogContext);
+                    }
                   },
                   child: const Text('Kaydet'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showDeleteCourseConfirmDialog(BuildContext context, Course course) {
+    bool isDeleting = false;
+
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (dialogContext, setDialogState) {
+            return AlertDialog(
+              title: const Text('Dersi Silmek İstiyor Musunuz?'),
+              content: const Text(
+                'Bu dersi sildiğinizde derse bağlı tüm ödevler de silinecektir. Bu işlem geri alınamaz.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: isDeleting
+                      ? null
+                      : () => Navigator.pop(dialogContext),
+                  child: const Text('Vazgeç'),
+                ),
+                ElevatedButton(
+                  onPressed: isDeleting
+                      ? null
+                      : () async {
+                          setDialogState(() {
+                            isDeleting = true;
+                          });
+                          await onDeleteCourse(course.id);
+                          if (dialogContext.mounted) {
+                            Navigator.pop(dialogContext);
+                          }
+                        },
+                  child: const Text('Dersi Sil'),
                 ),
               ],
             );
@@ -133,7 +190,8 @@ class CoursesScreen extends StatelessWidget {
                         color: Colors.red,
                       ),
                       tooltip: 'Dersi Sil',
-                      onPressed: () => onDeleteCourse(course.id),
+                      onPressed: () =>
+                          _showDeleteCourseConfirmDialog(context, course),
                     ),
                   ),
                 );

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../models/assignment.dart';
 import '../models/course.dart';
@@ -5,10 +6,11 @@ import '../models/course.dart';
 class AssignmentsScreen extends StatelessWidget {
   final List<Course> courses;
   final List<Assignment> assignments;
-  final void Function(Assignment assignment) onAddAssignment;
-  final void Function(Assignment updatedAssignment) onUpdateAssignment;
-  final void Function(String assignmentId) onDeleteAssignment;
-  final void Function(String assignmentId) onToggleComplete;
+  final FutureOr<void> Function(Assignment assignment) onAddAssignment;
+  final FutureOr<void> Function(Assignment updatedAssignment)
+  onUpdateAssignment;
+  final FutureOr<void> Function(String assignmentId) onDeleteAssignment;
+  final FutureOr<void> Function(String assignmentId) onToggleComplete;
 
   const AssignmentsScreen({
     super.key,
@@ -82,6 +84,7 @@ class AssignmentsScreen extends StatelessWidget {
 
     String? titleError;
     String? courseError;
+    bool isSubmitting = false;
 
     showDialog(
       context: context,
@@ -97,9 +100,13 @@ class AssignmentsScreen extends StatelessWidget {
                   children: [
                     TextField(
                       controller: titleController,
+                      keyboardType: TextInputType.text,
+                      textCapitalization: TextCapitalization.none,
+                      autocorrect: false,
+                      enableSuggestions: false,
                       decoration: InputDecoration(
                         labelText: 'Ödev Başlığı',
-                        hintText: 'Örn: Vize Proje Ödevi',
+                        hintText: 'Örn: Öğrenci İşleri Otomasyonu',
                         errorText: titleError,
                       ),
                     ),
@@ -177,7 +184,9 @@ class AssignmentsScreen extends StatelessWidget {
                   child: const Text('İptal'),
                 ),
                 ElevatedButton(
-                  onPressed: () {
+                  onPressed: () async {
+                    if (isSubmitting) return;
+
                     final String title = titleController.text.trim();
 
                     if (title.isEmpty || selectedCourseId == null) {
@@ -192,6 +201,7 @@ class AssignmentsScreen extends StatelessWidget {
                       return;
                     }
 
+                    isSubmitting = true;
                     if (isEditing) {
                       final Assignment updatedAssignment = Assignment(
                         id: existingAssignment.id,
@@ -200,7 +210,7 @@ class AssignmentsScreen extends StatelessWidget {
                         dueDate: selectedDate,
                         isCompleted: existingAssignment.isCompleted,
                       );
-                      onUpdateAssignment(updatedAssignment);
+                      await onUpdateAssignment(updatedAssignment);
                     } else {
                       final Assignment newAssignment = Assignment(
                         id: DateTime.now().microsecondsSinceEpoch.toString(),
@@ -208,10 +218,12 @@ class AssignmentsScreen extends StatelessWidget {
                         courseId: selectedCourseId!,
                         dueDate: selectedDate,
                       );
-                      onAddAssignment(newAssignment);
+                      await onAddAssignment(newAssignment);
                     }
 
-                    Navigator.pop(dialogContext);
+                    if (dialogContext.mounted) {
+                      Navigator.pop(dialogContext);
+                    }
                   },
                   child: const Text('Kaydet'),
                 ),
@@ -224,6 +236,7 @@ class AssignmentsScreen extends StatelessWidget {
   }
 
   void _showDeleteConfirmDialog(BuildContext context, Assignment assignment) {
+    bool isDeleting = false;
     showDialog(
       context: context,
       builder: (dialogContext) {
@@ -238,9 +251,13 @@ class AssignmentsScreen extends StatelessWidget {
               child: const Text('İptal'),
             ),
             ElevatedButton(
-              onPressed: () {
-                onDeleteAssignment(assignment.id);
-                Navigator.pop(dialogContext);
+              onPressed: () async {
+                if (isDeleting) return;
+                isDeleting = true;
+                await onDeleteAssignment(assignment.id);
+                if (dialogContext.mounted) {
+                  Navigator.pop(dialogContext);
+                }
               },
               child: const Text('Sil'),
             ),

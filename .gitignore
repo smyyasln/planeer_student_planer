@@ -46,3 +46,29 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# VS Code / editor caches
+.vscode/
+
+# Local SQLite database files (never commit personal user data)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Secrets, keys and local machine configuration
+.env
+.env.*
+*.env
+*.jks
+*.keystore
+*.pem
+*.key
+android/key.properties
+android/local.properties
+
+# Local project reports and presentation documents
+/Planer_*.docx
+/Planer_*.pdf
